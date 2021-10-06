@@ -83,37 +83,34 @@ and is responsible for code mappings generated code.
 
 ```csharp
 internal abstract class AbstractProcessorStrategy : IProcessorStrategy
+{
+    private readonly List<DiagnosticsInfo> _diagnostics = new();
+
+    public IResult GenerateCode(IMapperMetadata mapperMetadata) 
     {
-        private readonly List<DiagnosticsInfo> _diagnostics = new();
-
-        public IResult GenerateCode(IMapperMetadata mapperMetadata) 
+        try
         {
-            try
-            {
-                string code = GenerateMapperCode(mapperMetadata);
-                return Result.Ok(code, _diagnostics);
-            }
-            catch (Exception ex)
-            {
-                return Result.Error(ex);              
-            }            
+            string code = GenerateMapperCode(mapperMetadata);
+            return Result.Ok(code, _diagnostics);
         }
-
-        protected abstract string GenerateMapperCode(IMapperMetadata mapperMetadata);
-
-        protected void PropertyMappingWarning(IPropertyMetadata metadata)
+        catch (Exception ex)
         {
-            _diagnostics.Add(new DiagnosticsInfo
-            {
-                DiagnosticDescriptor = SourceMapperDescriptors.PropertyIsNotMapped,
-                Metadata = metadata
-            });
-        }
+            return Result.Error(ex);              
+        }            
     }
-```
- 
 
-The same approach is used for Dependency Injection processors that are depend on DI used in target assembly.
+    protected abstract string GenerateMapperCode(IMapperMetadata mapperMetadata);
+
+    protected void PropertyMappingWarning(IPropertyMetadata metadata)
+    {
+        _diagnostics.Add(new DiagnosticsInfo
+        {
+            DiagnosticDescriptor = SourceMapperDescriptors.PropertyIsNotMapped,
+            Metadata = metadata
+        });
+    }
+}
+```
 
 
 # Diagnostics
