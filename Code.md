@@ -76,6 +76,32 @@ internal class ProcessorStrategyFactory
     }
 }
 ```  
+Each processor strategy implements ```IProcessorStrategy``` interface and overrides ```AbstractProcessorStrategy```, 
+e.g. for `InterfaceProcessorStrategy`:
+
+```csharp
+protected override string GenerateMapperCode(IMapperMetadata mapperMetadata)
+{
+    var result = @$"// <mapper-source-generated />
+                    // <generated-at '{System.DateTime.UtcNow}' />
+
+    using System;
+    {(string.IsNullOrWhiteSpace(mapperMetadata?.Namespace) ? null : $"namespace {mapperMetadata?.Namespace}")}
+    {{
+       public class {mapperMetadata?.TargetClassName} : {mapperMetadata?.Name}
+       {{
+           public static {mapperMetadata?.TargetClassName} Create() => new();
+                  
+             { GenerateMethods(mapperMetadata) }                  
+        }}
+     }}
+     ";
+
+     return result;
+}
+```
+ 
+
 The same approach is used for Dependency Injection processors that are depend on DI used in target assembly.
 
 
