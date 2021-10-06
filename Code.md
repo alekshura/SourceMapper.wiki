@@ -43,5 +43,14 @@ marked with `MapperAttribute`.
 The next step in the method is Mappers `Metadata` initialization.
 
 # Mappers metadata 
+All objects that store information about mappings here called `metadata`. It is a facade to Roslyn API that shares only used information about 
+mapped classes:
+
+1. `IMetadata` - base interface for all metadata types 
+2. `ISourcesMetadata` - stores all defined mappers in your assembly
+3. `IMapperMetadata` - encapsulates all data for abstract class or interface that defines mappings
+4. `IMethodMetadata` - encapsulates mappping method from mapper
+5. `IPropertyMetadata` - encapsulates a property that is mapped
+6. `ITypeMetadata` - encapsulates information about types that are mapped
 
 
