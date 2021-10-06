@@ -113,8 +113,8 @@ or using interface mapper and overriding mappings in inherited class:
 [Mapper(ClassName = "UserMapperBase")]
 public interface IUserMapper
 {
-     [Mapping(Source = nameof(UserWithArrayDao.FirstName), Target = nameof(UserInfoWithArray.Name))]
-     UserInfoWithArray MapToDomainModel(UserWithArrayDao userWithArrayDao);
+     [Mapping(Source = nameof(UserDao.FirstName), Target = nameof(UserInfo.Name))]
+     UserInfo MapToDomainModel(UserDao userDao);
 
      Address MapAddress(AddressDao addressDao);
 
@@ -123,10 +123,10 @@ public interface IUserMapper
 
 public class UserMapper: UserMapperBase
 {
-     public override UserInfo MapToDomainModel(UserDao userDataDao)
+     public override UserInfo MapToDomainModel(UserDao userDao)
      {
-         var result = base.MapToDomainModel(userDataDao);
-         result.Addresses = userDataDao.UserAddresses.Select(addressDao => base.MapAddress(addressDao)).ToArray();
+         var result = base.MapToDomainModel(userDao);
+         result.Addresses = userDao.UserAddresses.Select(addressDao => base.MapAddress(addressDao)).ToArray();
          return result;
      }
 }
