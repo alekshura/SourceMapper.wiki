@@ -14,7 +14,7 @@ or `.NET CLI`:
 dotnet add package Compentio.SourceMapper
 ```
 
-# How to use
+# Getting started
 To define mapping we have to mark mapping abstract class or interface with `MapperAttribute`:
 
 ```csharp
