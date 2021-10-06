@@ -65,7 +65,7 @@ public interface INotesMapper
 
 # Mapping collections
 We have a couple of possibilities to map objects that contain collections.
-For example:
+For example mapping `UserDao`:
 
 ```csharp
 public class UserDao
@@ -74,7 +74,7 @@ public class UserDao
     public AddressDao[] UserAddresses { get; set; }
 }
 ```
-to 
+to `UserInfo`
 
 ```csharp
 public class UserInfo
@@ -83,7 +83,7 @@ public class UserInfo
     public Address[] Addresses { get; set; }
 }
 ```
-It can be achieved using abstract class mapper:
+can be achieved using abstract class mapper:
 
 ```csharp
 [Mapper(ClassName = "UserDataMapper")]
