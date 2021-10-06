@@ -76,29 +76,40 @@ internal class ProcessorStrategyFactory
     }
 }
 ```  
-Each processor strategy implements ```IProcessorStrategy``` interface and overrides ```AbstractProcessorStrategy```, 
-e.g. for `InterfaceProcessorStrategy`:
+Each processor strategy overrides  base ```AbstractProcessorStrategy```, 
+and is responsible for code mappings generated code. 
+```AbstractProcessorStrategy``` shares common methods for addins and storing diagnostics, catch exceptions etc.
+
 
 ```csharp
-protected override string GenerateMapperCode(IMapperMetadata mapperMetadata)
-{
-    var result = @$"// <mapper-source-generated />
-                    // <generated-at '{System.DateTime.UtcNow}' />
+internal abstract class AbstractProcessorStrategy : IProcessorStrategy
+    {
+        private readonly List<DiagnosticsInfo> _diagnostics = new();
 
-    using System;
-    {(string.IsNullOrWhiteSpace(mapperMetadata?.Namespace) ? null : $"namespace {mapperMetadata?.Namespace}")}
-    {{
-       public class {mapperMetadata?.TargetClassName} : {mapperMetadata?.Name}
-       {{
-           public static {mapperMetadata?.TargetClassName} Create() => new();
-                  
-             { GenerateMethods(mapperMetadata) }                  
-        }}
-     }}
-     ";
+        public IResult GenerateCode(IMapperMetadata mapperMetadata) 
+        {
+            try
+            {
+                string code = GenerateMapperCode(mapperMetadata);
+                return Result.Ok(code, _diagnostics);
+            }
+            catch (Exception ex)
+            {
+                return Result.Error(ex);              
+            }            
+        }
 
-     return result;
-}
+        protected abstract string GenerateMapperCode(IMapperMetadata mapperMetadata);
+
+        protected void PropertyMappingWarning(IPropertyMetadata metadata)
+        {
+            _diagnostics.Add(new DiagnosticsInfo
+            {
+                DiagnosticDescriptor = SourceMapperDescriptors.PropertyIsNotMapped,
+                Metadata = metadata
+            });
+        }
+    }
 ```
  
 
