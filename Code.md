@@ -76,10 +76,8 @@ internal class ProcessorStrategyFactory
     }
 }
 ```  
-Each processor strategy overrides  base ```AbstractProcessorStrategy```, 
-and is responsible for code mappings generated code. 
-```AbstractProcessorStrategy``` shares common methods for addins and storing diagnostics, catch exceptions etc.
-
+Base ```AbstractProcessorStrategy``` shares common methods for addings and storing diagnostics, catch exceptions, formatting code etc.
+Each `Processor strategy` class overrides its `GenerateMapperCode` that  returns preprared but unformatted code ready to be used.
 
 ```csharp
 internal abstract class AbstractProcessorStrategy : IProcessorStrategy
