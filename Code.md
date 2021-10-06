@@ -76,6 +76,8 @@ internal class ProcessorStrategyFactory
     }
 }
 ```  
+The same approach is used for Dependency Injection processors that are depend on DI used in target assembly.
+
 
 # Diagnostics
 
