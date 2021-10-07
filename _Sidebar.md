@@ -1,4 +1,4 @@
-**Nuget package**: [1.0.5-rc](https://www.nuget.org/packages/Compentio.SourceMapper/1.0.5-rc)
+[![NuGet](http://img.shields.io/nuget/v/Compentio.SourceMapper.svg)](https://www.nuget.org/packages/Compentio.SourceMapper)
 
 **Roadmap**
 | Status | Description |
