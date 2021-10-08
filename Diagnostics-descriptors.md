@@ -6,12 +6,15 @@ Expression property is responsible for lookup of conversion method that defined 
 
 ## SMAP0002
 **Conversion function must be public or protected**
+
 Conversion function must be public or protected, because generated inherited mapping class uses it.
 
 ## SMAP0003
 **Property is not mapped**
+
 Source property for defined target property not found, thus property does not mapped.
 
 ## SMAP0099
 **Unexpected error**
+
 Unexpected exception occured during code generation.
