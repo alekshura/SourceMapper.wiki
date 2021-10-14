@@ -112,4 +112,5 @@ internal abstract class AbstractProcessorStrategy : IProcessorStrategy
 
 
 # Diagnostics
-
+The main and most visible mapping information is message about not mapped property in a target class. The `PropertyMappingWarning` method adds such info 
+to the diagnostics dictionary during code generation and after mappers succesfully generated diagnostics warning or errors printed to the Visual Studio `Output` and `Error List`. 
