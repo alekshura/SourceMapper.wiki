@@ -14,6 +14,11 @@ Conversion function must be public or protected, because generated inherited map
 
 Source property for defined target property not found, thus property does not mapped.
 
+## SMAP0004
+**Dependency Injection not used**
+
+SourceMapper based on Dependency Injection mechanism, but no used in project.
+
 ## SMAP0099
 **Unexpected error**
 
