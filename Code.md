@@ -111,6 +111,10 @@ internal abstract class AbstractProcessorStrategy : IProcessorStrategy
 ```
 
 
+# Dependency injection
+The source code generator searches for 3 main dependency container packages (`Microsoft.Extensions.DependencyInjection`, `Autofac.Extensions.DependencyInjection`, and `StructureMap.Microsoft.DependencyInjection`) and generates extension code for one of them. For projects with only mapper classes/interfaces (marked as `MapperAttribute`, in domain data projects or models contained projects), `Compentio.SourceMapper` generate mapping class with maps between defined objects. In projects with dependency injection, with reference to projects with mapper class/interface, the MappersDependencyInjectionExtensions is created, with AddMappers method based on mappers in referenced projects, which should be used in container definition section. If there no any container packages found, Dependency Injection extension class is not generated. In the simple case, the mapper class/interface, mappings result class and dependency injection extension can be also created in range of one project.
+
+
 # Diagnostics
 The main and most visible mapping information is message about not mapped property in a target class. The `PropertyMappingWarning` method adds such info 
 to the diagnostics dictionary during code generation and after mappers succesfully generated diagnostics warning or errors printed to the Visual Studio `Output` and `Error List`. 
