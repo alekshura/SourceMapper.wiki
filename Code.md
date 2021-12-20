@@ -149,7 +149,7 @@ For integration with Autofac due to `Autofac.Extensions.DependencyInjection` pac
 public static ContainerBuilder AddMappers(this ContainerBuilder builder)
 ```
 
-Autofac container configuration can be separated in simple module file (in our example `AutofacModules`), where we place registrations directly with Autofac: 
+Autofac container configuration can be separated in simple module file (in our example `AutofacModule`), where we place registrations directly with Autofac: 
 
 ```csharp
 public class AutofacModule : Module
@@ -162,7 +162,7 @@ public class AutofacModule : Module
 }
 ```
 
-That module need to be register in container configure section of `Startup` file:
+That module need to be register in container configure section of `Startup.cs` file:
 
 ```csharp
 /// Registration directly with Autofac. This runs after ConfigureServices so the things
@@ -173,7 +173,7 @@ public void ConfigureContainer(ContainerBuilder builder)
 }
 ```
 
-To run Autofac mechanism based on modules, we need to call dedicated `AutofacServiceProviderFactory()` with attached `Startup` file by using:
+To run Autofac mechanism based on modules, we need to call dedicated `AutofacServiceProviderFactory()` with attached `Startup.cs` file by using:
 
 ```csharp
 Host.CreateDefaultBuilder(args)
@@ -182,6 +182,63 @@ Host.CreateDefaultBuilder(args)
 	{
 		webBuilder.UseStartup<Startup>();
 	});
+```
+
+For StructureMap with `StructureMap.Microsoft.DependencyInjection` package, `AddMappers()` based on solution used `StructureMap.Container` and is defined as:
+
+```csharp
+public static ConfigurationExpression AddMappers(this ConfigurationExpression builder)
+```
+
+In example project StructureMap container is builded by running `StructureMapContainerBuilderFactory()` from program host
+
+```csharp
+Host.CreateDefaultBuilder(args)
+	.UseServiceProviderFactory(new StructureMapContainerBuilderFactory())
+	.ConfigureWebHostDefaults(webBuilder =>
+	{
+		webBuilder.UseStartup<Startup>();
+	});
+```
+
+where provider is a service provider factory class constructed for StructureMap mechanism (working with `Container`, not with `Registry`):
+
+```csharp
+public class StructureMapContainerBuilderFactory : IServiceProviderFactory<Container>
+{
+	private IServiceCollection _services;
+
+	public Container CreateBuilder(IServiceCollection services)
+	{
+		_services = services;
+		return new Container();
+	}
+
+	public IServiceProvider CreateServiceProvider(Container builder)
+	{
+		builder.Configure(config =>
+		{
+			config.Populate(_services);
+		});
+
+		return builder.GetInstance<IServiceProvider>();
+	}
+}
+```
+
+This allow to use `AddMappers()` with generated mappings in `Startup.cs` configuration file:
+
+```csharp
+/// <summary>
+/// Registration directly with StructureMap
+/// </summary>
+public void ConfigureContainer(Container builder)
+{
+	builder.Configure(config =>
+	{
+		config.AddMappers();
+	});
+}
 ```
 
 
