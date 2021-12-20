@@ -112,7 +112,36 @@ internal abstract class AbstractProcessorStrategy : IProcessorStrategy
 
 
 # Dependency injection
-The source code generator searches for 3 main dependency container packages (`Microsoft.Extensions.DependencyInjection`, `Autofac.Extensions.DependencyInjection`, and `StructureMap.Microsoft.DependencyInjection`) and generates extension code for one of them. For projects with only mapper classes/interfaces (marked as `MapperAttribute`, in domain data projects or models contained projects), `Compentio.SourceMapper` generate mapping class with maps between defined objects. In projects with dependency injection, with reference to projects with mapper class/interface, the MappersDependencyInjectionExtensions is created, with AddMappers method based on mappers in referenced projects, which should be used in container definition section. If there no any container packages found, Dependency Injection extension class is not generated. In the simple case, the mapper class/interface, mappings result class and dependency injection extension can be also created in range of one project.
+The source code generator searches for 3 main dependency container packages (`Microsoft.Extensions.DependencyInjection`, `Autofac.Extensions.DependencyInjection`, and `StructureMap.Microsoft.DependencyInjection`) and generates extension code for one of them. For projects with only mapper classes/interfaces (marked as `MapperAttribute`, in domain data projects or models contained projects), `Compentio.SourceMapper` generate mapping class with maps between defined objects. In projects with dependency injection, with reference to projects with mapper class/interface, the MappersDependencyInjectionExtensions class is created, with AddMappers() method based on mappers in referenced projects, which should be used in container definition section. If there no any container packages found, Dependency Injection extension class is not generated. In the simple case, the mapper class/interface, mappings result class and dependency injection extension can be also created in range of one project.
+
+In case of using `Microsoft.Extensions.DependencyInjection`, AddMappers() method with all generated mappers injections is defined as:
+
+```csharp
+public static IServiceCollection AddMappers(this IServiceCollection services)
+```
+
+and based on IServiceCollection, can be simply added in service configuration section:
+
+```csharp
+ Host.CreateDefaultBuilder(args)
+                .ConfigureServices((_, services) =>
+                    services
+                    //.here you services
+                    //
+                    .AddMappers());
+```
+
+or in case of using `Startup.cs`:
+
+```csharp
+// This method gets called by the runtime. Use this method to add services to the container.
+public void ConfigureServices(IServiceCollection services)
+{
+
+	services.AddControllers();
+	services.AddMappers();
+}
+```
 
 
 # Diagnostics
