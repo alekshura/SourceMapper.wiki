@@ -112,9 +112,9 @@ internal abstract class AbstractProcessorStrategy : IProcessorStrategy
 
 
 # Dependency injection
-The source code generator searches for 3 main dependency container packages (`Microsoft.Extensions.DependencyInjection`, `Autofac.Extensions.DependencyInjection`, and `StructureMap.Microsoft.DependencyInjection`) and generates extension code for one of them. For projects with only mapper classes/interfaces (marked as `MapperAttribute`, in domain data projects or models contained projects), `Compentio.SourceMapper` generate mapping class with maps between defined objects. In projects with dependency injection, with reference to projects with mapper class/interface, the MappersDependencyInjectionExtensions class is created, with AddMappers() method based on mappers in referenced projects, which should be used in container definition section. If there no any container packages found, Dependency Injection extension class is not generated. In the simple case, the mapper class/interface, mappings result class and dependency injection extension can be also created in range of one project.
+The source code generator searches for 3 main dependency container packages (`Microsoft.Extensions.DependencyInjection`, `Autofac.Extensions.DependencyInjection`, and `StructureMap.Microsoft.DependencyInjection`) and generates extension code for one of them. For projects with only mapper classes/interfaces (marked as `MapperAttribute`, in domain data projects or models contained projects), `Compentio.SourceMapper` generate mapping class with maps between defined objects. In projects with dependency injection, with reference to projects with mapper class/interface, the MappersDependencyInjectionExtensions class is created, with `AddMappers()` method based on mappers in referenced projects, which should be used in container definition section. If there no any container packages found, Dependency Injection extension class is not generated. In the simple case, the mapper class/interface, mappings result class and dependency injection extension can be also created in range of one project.
 
-In case of using `Microsoft.Extensions.DependencyInjection`, AddMappers() method with all generated mappers injections is defined as:
+In case of using `Microsoft.Extensions.DependencyInjection`, `AddMappers()` method with all generated mappers injections is defined as:
 
 ```csharp
 public static IServiceCollection AddMappers(this IServiceCollection services)
@@ -141,6 +141,47 @@ public void ConfigureServices(IServiceCollection services)
 	services.AddControllers();
 	services.AddMappers();
 }
+```
+
+For integration with Autofac due to `Autofac.Extensions.DependencyInjection` package, `AddMappers()` method depend on `ContainerBuilder` and is defined as:
+
+```csharp
+public static ContainerBuilder AddMappers(this ContainerBuilder builder)
+```
+
+Autofac container configuration can be separated in simple module file (in our example `AutofacModules`), where we place registrations directly with Autofac: 
+
+```csharp
+public class AutofacModule : Module
+{
+	protected override void Load(ContainerBuilder builder)
+	{
+		// other services
+		builder.AddMappers();
+	}
+}
+```
+
+That module need to be register in container configure section of `Startup` file:
+
+```csharp
+/// Registration directly with Autofac. This runs after ConfigureServices so the things
+/// here will override registrations made in ConfigureServices
+public void ConfigureContainer(ContainerBuilder builder)
+{
+	builder.RegisterModule(new AutofacModule());
+}
+```
+
+To run Autofac mechanism based on modules, we need to call dedicated `AutofacServiceProviderFactory()` with attached `Startup` file by using:
+
+```csharp
+Host.CreateDefaultBuilder(args)
+	.UseServiceProviderFactory(new AutofacServiceProviderFactory())
+	.ConfigureWebHostDefaults(webBuilder =>
+	{
+		webBuilder.UseStartup<Startup>();
+	});
 ```
 
 
